@@ -1,28 +1,32 @@
-# ============================================================
-# Step 2: Copy-paste into a NEW cell in your LAB 01 notebook
-# First run: !pip install -q fastapi uvicorn pyngrok nest_asyncio
-# ============================================================
+# Standalone Kaggle server for Lab 4 (YouTube Video Summarizer)
+# First run: !pip install -q transformers torch fastapi uvicorn pyngrok nest_asyncio
 
 import threading
+import torch
 import uvicorn
 import nest_asyncio
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 from pyngrok import ngrok
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-# 1. Your password & free ngrok token
-#    Get token from: https://dashboard.ngrok.com/get-started/your-authtoken
 API_KEY = "my-secret-lab4-key"
 NGROK_TOKEN = "YOUR_NGROK_AUTHTOKEN"
 
-# 2. Your exact BART summarization code wrapped in a function
+MODEL_NAME = "facebook/bart-large-cnn"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_NAME).to(DEVICE)
+
+
 def summarize_text(text: str, max_length: int = 130) -> str:
     inputs = tokenizer(
         text,
         max_length=1024,
         truncation=True,
         return_tensors="pt"
-    ).to("cuda")
+    ).to(DEVICE)
 
     summary_ids = model.generate(
         inputs["input_ids"],
