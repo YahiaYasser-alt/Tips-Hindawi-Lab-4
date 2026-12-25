@@ -1,6 +1,3 @@
-# Standalone Kaggle server for Lab 4 (YouTube Video Summarizer)
-# First run: !pip install -q transformers torch fastapi uvicorn pyngrok nest_asyncio
-
 import threading
 import torch
 import uvicorn
@@ -19,7 +16,6 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_NAME).to(DEVICE)
 
-
 def summarize_text(text: str, max_length: int = 130) -> str:
     inputs = tokenizer(
         text,
@@ -37,7 +33,6 @@ def summarize_text(text: str, max_length: int = 130) -> str:
 
     return tokenizer.decode(summary_ids[0], skip_special_tokens=True)
 
-# 3. FastAPI receiver (exact same pattern as the lecture)
 app = FastAPI()
 
 class GenerateRequest(BaseModel):
@@ -52,7 +47,6 @@ def generate(req: GenerateRequest, authorization: str = Header(None)):
     summary = summarize_text(req.prompt, req.max_length)
     return {"response": summary}
 
-# 4. Start server & open public ngrok URL
 nest_asyncio.apply()
 ngrok.set_auth_token(NGROK_TOKEN)
 public_url = ngrok.connect(8000)
